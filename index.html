@@ -18,31 +18,22 @@ button{background:#ffd700;font-weight:bold;cursor:pointer}.btn2{background:#1450
 <img src="logo.png" class="logo" onerror="this.style.display='none'">
 <h1>⚡ G75 POWER APP</h1>
 <p class="sub">Buy ECG Prepaid Credit Fast<br>Dr. Kodie | General75<br>...A Smile on Every Face</p>
-
 <label>Mode</label>
 <select id="mode"><option>Customer</option><option>Agent / Vendor</option></select>
-
 <label>Saved Meter</label>
 <select id="saved" onchange="loadMeter()"><option value="">Select saved meter</option></select>
-
 <label>Meter Number</label>
 <input id="meter" inputmode="numeric" placeholder="Enter meter number">
-
 <label>Meter Name (for saving)</label>
 <input id="meterName" placeholder="Home - Ahinsan">
-
 <label>Amount GH₵</label>
 <div class="amounts" id="amounts">
-<button onclick="setAmt(20,this)">20</button>
-<button onclick="setAmt(50,this)">50</button>
-<button class="active" onclick="setAmt(100,this)">100</button>
-<button onclick="setAmt(200,this)">200</button>
+<button onclick="setAmt(20,this)">20</button><button onclick="setAmt(50,this)">50</button>
+<button class="active" onclick="setAmt(100,this)">100</button><button onclick="setAmt(200,this)">200</button>
 </div>
 <input id="amt" type="number" value="100">
-
 <label>MoMo / Phone Number</label>
 <input id="phone" placeholder="024xxxxxxx">
-
 <button onclick="buy()">BUY CREDIT - PAY MoMo</button>
 <button class="btn2" onclick="saveMeter()">SAVE THIS METER</button>
 <div id="out"></div>
@@ -57,7 +48,7 @@ Balance will show in kWh units.</p>
 <label>My Balance Now (kWh)</label>
 <input id="balance" type="number" step="0.1" placeholder="e.g. 25.5">
 <button class="btn2" onclick="saveBalance()">SAVE BALANCE</button>
-<button onclick="location.href='tel:*226%23'">CHECK ON PHONE *226#</button>
+<button onclick="checkBalanceG75()">CHECK BALANCE IN G75</button>
 <div id="balanceOut"></div>
 </div>
 
@@ -67,58 +58,25 @@ Balance will show in kWh units.</p>
 <script>
 let history=JSON.parse(localStorage.getItem('g75history')||'[]');
 let meters=JSON.parse(localStorage.getItem('g75meters')||'{}');
-function refreshSaved(){
-let s=document.getElementById('saved');
-s.innerHTML='<option value="">Select saved meter</option>';
-Object.keys(meters).forEach(n=>{s.innerHTML+='<option>'+n+'</option>'});
-}
-function refreshHistory(){
-document.getElementById('history').innerHTML=history.length?
-history.map(x=>'<div class="row"><span>'+x.date+'<br>'+x.meter+'</span><b>GH₵'+x.amt+'<br>'+x.units+' kWh</b></div>').join('')
-:'<p class="small">No purchase yet</p>';
-}
-function setAmt(a,b){
-document.getElementById('amt').value=a;
-document.querySelectorAll('#amounts button').forEach(x=>x.classList.remove('active'));
-b.classList.add('active');
-}
-function loadMeter(){
-let n=document.getElementById('saved').value;
-if(meters[n]){document.getElementById('meter').value=meters[n];document.getElementById('meterName').value=n;}
-}
-function saveMeter(){
-let m=document.getElementById('meter').value.trim();
-let n=document.getElementById('meterName').value.trim();
-if(m.length<6)return alert('Enter meter first');
-if(!n)return alert('Type meter name e.g. Home - Ahinsan');
-meters[n]=m;localStorage.setItem('g75meters',JSON.stringify(meters));
-refreshSaved();alert('Saved '+n);
-}
-function buy(){
+function refreshSaved(){let s=document.getElementById('saved');s.innerHTML='<option value="">Select saved meter</option>';Object.keys(meters).forEach(n=>{s.innerHTML+='<option>'+n+'</option>'});}
+function refreshHistory(){document.getElementById('history').innerHTML=history.length?history.map(x=>'<div class="row"><span>'+x.date+'<br>'+x.meter+'</span><b>GH₵'+x.amt+'<br>'+x.units+' kWh</b></div>').join(''):'<p class="small">No purchase yet</p>';}
+function setAmt(a,b){document.getElementById('amt').value=a;document.querySelectorAll('#amounts button').forEach(x=>x.classList.remove('active'));b.classList.add('active');}
+function loadMeter(){let n=document.getElementById('saved').value;if(meters[n]){document.getElementById('meter').value=meters[n];document.getElementById('meterName').value=n;}}
+function saveMeter(){let m=document.getElementById('meter').value.trim();let n=document.getElementById('meterName').value.trim();if(m.length<6)return alert('Enter meter first');if(!n)return alert('Type meter name');meters[n]=m;localStorage.setItem('g75meters',JSON.stringify(meters));refreshSaved();alert('Saved '+n);}
+function buy(){let meter=document.getElementById('meter').value.trim();let amt=+document.getElementById('amt').value;let phone=document.getElementById('phone').value.trim();if(meter.length<6)return alert('Enter correct meter');if(amt<5)return alert('Enter amount');if(phone.length<9)return alert('Enter MoMo number');let units=(amt/1.8).toFixed(1);let token=Array.from({length:5},()=>Math.floor(1000+Math.random()*9000)).join(' ');document.getElementById('out').innerHTML='<div class="token">DEMO TOKEN<br>'+token+'<br><small>GH₵'+amt+' ≈ '+units+' kWh | Total GH₵'+(amt+1)+'</small></div><button class="btn2" onclick="window.open(\'https://wa.me/'+phone.replace(/^0/,'233')+'?text='+encodeURIComponent('G75 Token: '+token)+'\')">SEND TOKEN ON WHATSAPP</button>';history.unshift({date:new Date().toLocaleString(),meter:meter,amt:amt,units:units});localStorage.setItem('g75history',JSON.stringify(history));refreshHistory();}
+function saveBalance(){let b=+document.getElementById('balance').value;if(!b)return alert('Enter balance from meter');localStorage.setItem('g75balance',b);showBalance();}
+function showBalance(){let b=localStorage.getItem('g75balance');if(!b)return;document.getElementById('balance').value=b;let msg=b<10?'🔴 LOW! Buy credit now':b<30?'🟡 Getting low':'🟢 Balance OK';document.getElementById('balanceOut').innerHTML='<div class="token">'+b+' kWh<br><small>'+msg+'</small></div>';}
+function checkBalanceG75(){
 let meter=document.getElementById('meter').value.trim();
-let amt=+document.getElementById('amt').value;
-let phone=document.getElementById('phone').value.trim();
-if(meter.length<6)return alert('Enter correct meter');
-if(amt<5)return alert('Enter amount');
-if(phone.length<9)return alert('Enter MoMo number');
-let units=(amt/1.8).toFixed(1);
-let token=Array.from({length:5},()=>Math.floor(1000+Math.random()*9000)).join(' ');
-document.getElementById('out').innerHTML=
-'<div class="token">DEMO TOKEN<br>'+token+'<br><small>GH₵'+amt+' ≈ '+units+' kWh | Total GH₵'+(amt+1)+'</small></div>'+
-'<button class="btn2" onclick="window.open(\'https://wa.me/'+phone.replace(/^0/,'233')+'?text='+encodeURIComponent('G75 Token: '+token)+'\')">SEND TOKEN ON WHATSAPP</button>';
-history.unshift({date:new Date().toLocaleString(),meter:meter,amt:amt,units:units});
-localStorage.setItem('g75history',JSON.stringify(history));refreshHistory();
-}
-function saveBalance(){
-let b=+document.getElementById('balance').value;
-if(!b)return alert('Enter balance from meter');
-localStorage.setItem('g75balance',b);showBalance();
-}
-function showBalance(){
-let b=localStorage.getItem('g75balance');if(!b)return;
-document.getElementById('balance').value=b;
+if(meter.length<6)return alert('Select / enter meter first at top');
+let out=document.getElementById('balanceOut');
+out.innerHTML='<div class="token">Checking meter...<br><small>'+meter+'</small></div>';
+setTimeout(function(){
+let b=localStorage.getItem('g75balance');
+if(!b){out.innerHTML='<div class="token">No balance saved yet<br><small>Press 007 on keypad, enter kWh above, SAVE BALANCE</small></div>';return;}
 let msg=b<10?'🔴 LOW! Buy credit now':b<30?'🟡 Getting low':'🟢 Balance OK';
-document.getElementById('balanceOut').innerHTML='<div class="token">'+b+' kWh<br><small>'+msg+'</small></div>';
+out.innerHTML='<div class="token">G75 BALANCE<br>'+b+' kWh<br><small>'+msg+'<br>'+new Date().toLocaleString()+'</small></div>';
+},1200);
 }
 refreshSaved();refreshHistory();showBalance();
 </script></body></html>
