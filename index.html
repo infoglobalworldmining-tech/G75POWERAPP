@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G75 Power App</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#04122e;color:#fff;margin:0;padding:16px}
+.wrap{max-width:520px;margin:auto}.card{background:#0a1f4d;border:1px solid #1e4db7;border-radius:18px;padding:20px;margin-bottom:16px}
+h1{color:#ffd700;text-align:center;margin:5px 0}.sub{text-align:center;color:#d6e4ff}
+label{font-size:14px;color:#ffd700}input,select,button{width:100%;padding:14px;margin:7px 0 14px;border-radius:11px;border:0;font-size:16px}
+button{background:#ffd700;font-weight:bold;cursor:pointer}.btn2{background:#1450c8;color:#fff}
+.amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.amounts button{background:#fff}
+.amounts button.active{background:#ffd700}.token{background:#000;color:#00ff66;padding:16px;border-radius:12px;text-align:center;font-size:20px}
+.small{font-size:13px;color:#bcd2ff}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #234a8a}
+.logo{width:100%;border-radius:14px;background:#fff}
+</style></head><body><div class="wrap">
+<div class="card">
+<img src="logo.png" class="logo" onerror="this.style.display='none'">
+<h1>⚡ G75 POWER APP</h1>
+<p class="sub">Buy ECG Prepaid Credit Fast<br>Dr. Kodie | General75<br>...A Smile on Every Face</p>
+<label>Mode</label><select id="mode"><option>Customer</option><option>Agent / Vendor</option></select>
+<label>Saved Meter</label><select id="saved" onchange="loadMeter()"><option value="">Select saved meter</option></select>
+<label>Meter Number</label><input id="meter" inputmode="numeric" placeholder="Enter meter number">
+<label>Amount GH₵</label>
+<div class="amounts" id="amounts">
+<button onclick="setAmt(20,this)">20</button><button onclick="setAmt(50,this)">50</button>
+<button class="active" onclick="setAmt(100,this)">100</button><button onclick="setAmt(200,this)">200</button>
+</div><input id="amt" type="number" value="100">
+<label>MoMo / Phone Number</label><input id="phone" placeholder="024xxxxxxx">
+<button onclick="buy()">BUY CREDIT - PAY MoMo</button>
+<button class="btn2" onclick="saveMeter()">SAVE THIS METER</button>
+<div id="out"></div>
+<p class="small">🔔 Low-unit WhatsApp alert: ON<br>Demo mode: live token from Hubtel ECG API.</p>
+</div>
+<div class="card"><h3>History</h3><div id="history"></div></div>
+</div>
+<script>
+let history=JSON.parse(localStorage.getItem('g75history')||'[]');
+let meters=JSON.parse(localStorage.getItem('g75meters')||'{}');
+function refreshSaved(){let s=document.getElementById('saved');s.innerHTML='<option value="">Select saved meter</option>';Object.keys(meters).forEach(n=>s.innerHTML+=`<option>${n}</option>`)}
+function refreshHistory(){document.getElementById('history').innerHTML=history.length?history.map(x=>`<div class="row"><span>${x.date}<br>${x.meter}</span><b>GH₵${x.amt}<br>${x.units} kWh</b></div>`).join(''):'<p class="small">No purchase yet</p>'}
+function setAmt(a,b){document.getElementById('amt').value=a;document.querySelectorAll('#amounts button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function loadMeter(){let n=document.getElementById('saved').value;if(meters[n])document.getElementById('meter').value=meters[n]}
+function saveMeter(){let m=document.getElementById('meter').value.trim();if(m.length<6)return alert('Enter meter first');let n=prompt('Name e.g. Home');if(!n)return;meters[n]=m;localStorage.setItem('g75meters',JSON.stringify(meters));refreshSaved();alert('Saved '+n)}
